@@ -96,7 +96,7 @@
     /* Compact single-screen canister SVG sizing */
     .can-svg {
       width: auto;
-      height: clamp(76px, 14dvh, 138px);
+      height: clamp(54px, 7.5dvh, 76px);
       max-width: 100%;
     }
   </style>
@@ -191,31 +191,9 @@
     <div id="validation-banner" class="hidden shrink-0 rounded-xl px-3 py-1 bg-[#ff3b30]/15 border border-[#ff3b30]/40 text-[11px] text-[#fca5a5] font-medium truncate"></div>
 
     <!-- Bottom: Full-width Flow SVG + 3D-shaded canisters with money streams -->
-    <section class="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
-      <div class="shrink-0 glass rounded-2xl px-3 py-1 relative overflow-hidden">
-        <svg id="flow-svg" viewBox="0 0 900 32" class="w-full h-3.5 sm:h-4 overflow-visible" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="grad-0" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9" />
-              <stop offset="100%" stop-color="#34c759" stop-opacity="0.95" />
-            </linearGradient>
-            <linearGradient id="grad-1" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9" />
-              <stop offset="100%" stop-color="#0071e3" stop-opacity="0.95" />
-            </linearGradient>
-            <linearGradient id="grad-2" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9" />
-              <stop offset="100%" stop-color="#af52de" stop-opacity="0.95" />
-            </linearGradient>
-          </defs>
-          <path id="flow-path-0" d="M 450 2 C 330 16, 220 14, 150 30" fill="none" stroke="url(#grad-0)" stroke-width="3" stroke-linecap="round" class="flow-line" />
-          <path id="flow-path-1" d="M 450 2 L 450 30" fill="none" stroke="url(#grad-1)" stroke-width="3" stroke-linecap="round" class="flow-line" />
-          <path id="flow-path-2" d="M 450 2 C 570 16, 680 14, 750 30" fill="none" stroke="url(#grad-2)" stroke-width="3" stroke-linecap="round" class="flow-line" />
-        </svg>
-      </div>
-
-      <!-- Canisters grid (full width) -->
-      <div id="cans-grid" class="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3"></div>
+    <section class="flex-1 min-h-0 flex flex-col justify-start gap-1 overflow-hidden">
+      <!-- Canisters grid (full width, compact height) -->
+      <div id="cans-grid" class="shrink-0 flex flex-col justify-start gap-1"></div>
 
       <!-- Bottom total receipt accumulator with falling money canvas -->
       <div class="shrink-0 glass rounded-2xl px-3.5 py-2 relative overflow-hidden">
@@ -268,22 +246,44 @@
       function createCanisterCard(veh) {
         const card = document.createElement('article');
         card.id = `can-card-${veh.id}`;
-        card.className = 'can-card glass rounded-2xl p-2.5 flex flex-col justify-between min-h-0 transition-colors';
+        card.className = 'can-card glass rounded-2xl px-3 py-2 flex flex-col justify-center transition-colors';
         card.innerHTML = `
-          <div class="can-stage min-h-0 flex flex-col">
-            <div class="flex items-center justify-between gap-1.5 mb-1.5">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="w-2 h-2 rounded-full shrink-0" style="background:${veh.accent}; box-shadow: 0 0 8px ${veh.accent};"></span>
-                <div class="truncate">
-                  <span class="text-xs font-bold text-white">${veh.code}</span>
-                  <span class="text-[10px] text-slate-400 hidden sm:inline">${veh.model}</span>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${veh.accent}; box-shadow: 0 0 8px ${veh.accent};"></span>
+              <span class="text-xs font-bold text-white">${veh.code}</span>
+              <span class="text-[10px] text-slate-400 hidden sm:inline truncate">${veh.model}</span>
+            </div>
+            <span id="money-tier-${veh.id}" class="text-[9px] font-mono-tech px-1.5 py-0.5 rounded-full bg-white/[0.07] text-slate-200 shrink-0"></span>
+          </div>
+
+          <!-- Aligned row: Left = Wallet + EUR + Money stream | Right = Canister + Liters directly opposite -->
+          <div class="can-stage grid grid-cols-2 gap-2.5 items-center">
+            <!-- Left: Wallet + EUR directly opposite canister + L -->
+            <div class="rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-1.5 flex items-center justify-between gap-2 min-w-0 relative overflow-hidden">
+              <canvas id="money-canvas-${veh.id}" class="pointer-events-none absolute inset-0 w-full h-full opacity-45"></canvas>
+              <div class="relative z-10 flex items-center gap-2 min-w-0">
+                <svg viewBox="0 0 28 24" class="w-6 h-6 shrink-0" aria-hidden="true">
+                  <rect x="2" y="5" width="24" height="17" rx="4" fill="${veh.accent}" fill-opacity="0.22" stroke="${veh.accent}" stroke-width="1.8" />
+                  <path d="M5 5 L20 2.2 L23 5" fill="none" stroke="${veh.accent}" stroke-width="1.6" stroke-linejoin="round" />
+                  <rect x="17" y="10.5" width="7" height="5.5" rx="2" fill="#0b0f17" stroke="${veh.accent}" stroke-width="1.5" />
+                  <circle cx="20.5" cy="13.25" r="1.2" fill="#fbbf24" />
+                </svg>
+                <div class="leading-tight min-w-0">
+                  <div class="text-[9px] uppercase tracking-wider text-slate-300 font-semibold">Jāmaksā</div>
+                  <div id="can-eur-${veh.id}" class="text-sm sm:text-base font-bold font-mono-tech text-white whitespace-nowrap">0.00 EUR</div>
                 </div>
               </div>
             </div>
 
-            <!-- 3D-shaded SVG Canister -->
-            <div class="relative flex items-center justify-center min-h-0">
-              <svg viewBox="0 0 180 215" class="can-svg drop-shadow-[0_12px_20px_rgba(0,0,0,0.55)]" role="img" aria-label="${veh.model} degvielas kanna">
+            <!-- Right: Canister + Liters + % directly opposite EUR -->
+            <div class="rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-1.5 flex items-center justify-between gap-2 min-w-0">
+              <div class="leading-tight min-w-0">
+                <div id="can-liters-${veh.id}" class="text-sm sm:text-base font-bold font-mono-tech text-white whitespace-nowrap">0.00 L</div>
+                <div id="can-pct-${veh.id}" class="text-[10px] font-mono-tech text-slate-300">0.0%</div>
+              </div>
+
+              <svg viewBox="0 0 180 215" class="can-svg shrink-0 drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)]" role="img" aria-label="${veh.model} degvielas kanna">
                 <defs>
                   <linearGradient id="can-body-${veh.id}" x1="0%" y1="0%" x2="100%" y2="0%">
                     <stop offset="0%" stop-color="#1e293b" />
@@ -329,22 +329,6 @@
                 <!-- Specular glass highlight -->
                 <rect x="44" y="60" width="12" height="128" rx="6" fill="rgba(255,255,255,0.12)" pointer-events="none" />
               </svg>
-
-              <!-- Center litrage readout inside/over canister -->
-              <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-4">
-                <span id="can-liters-${veh.id}" class="text-sm sm:text-base font-bold font-mono-tech text-white whitespace-nowrap drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">0.00 L</span>
-                <span id="can-pct-${veh.id}" class="text-[10px] font-mono-tech text-slate-200/90 drop-shadow">0.0%</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- EUR amount + rising money particles directly underneath -->
-          <div class="mt-1.5 pt-1.5 border-t border-white/10 text-center shrink-0">
-            <div class="text-[9px] uppercase tracking-widest text-slate-400 leading-none">Jāmaksā</div>
-            <div id="can-eur-${veh.id}" class="text-base sm:text-lg font-bold font-mono-tech text-white leading-tight whitespace-nowrap">0.00 EUR</div>
-            <div class="relative mt-1 h-9 sm:h-11 rounded-xl bg-white/[0.03] border border-white/[0.06] overflow-hidden">
-              <div id="money-tier-${veh.id}" class="absolute top-0.5 right-1.5 z-10 text-[9px] font-mono-tech px-1 py-0.2 rounded-full bg-black/40 text-slate-200"></div>
-              <canvas id="money-canvas-${veh.id}" class="w-full h-full block"></canvas>
             </div>
           </div>
         `;
@@ -373,14 +357,12 @@
           btnMode3.className = 'btn-apple px-3.5 py-1 rounded-full text-xs font-semibold text-slate-200 hover:text-white';
           wrapOtrais.classList.add('hidden');
           inputsDirectRow.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2';
-          document.getElementById('flow-path-1').classList.add('paused');
           if (modeLabel) modeLabel.textContent = '2 auto (1. un 3.)';
         } else {
           btnMode3.className = 'btn-apple px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-[#0b0f17]';
           btnMode2.className = 'btn-apple px-3.5 py-1 rounded-full text-xs font-semibold text-slate-200 hover:text-white';
           wrapOtrais.classList.remove('hidden');
           inputsDirectRow.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2';
-          document.getElementById('flow-path-1').classList.remove('paused');
           if (modeLabel) modeLabel.textContent = '3 auto (1., 2. un 3.)';
         }
         calculate();
@@ -463,11 +445,6 @@
           const card = document.getElementById(`can-card-${veh.id}`);
           const isActive = activeIds.includes(veh.id);
           card.classList.toggle('hidden', !isActive);
-
-          const pathEl = document.getElementById(`flow-path-${veh.id}`);
-          if (pathEl) {
-            pathEl.classList.toggle('paused', !isActive);
-          }
 
           if (!isActive) return;
 
