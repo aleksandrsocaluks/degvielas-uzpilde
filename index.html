@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Degvielas Kannu Sadalījums — 2 / 3 auto</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      height: 100dvh;
+      min-height: 100dvh;
+      background: #0b0f17;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Apple-style dark studio glass */
+    .glass {
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .studio-bg {
+      background:
+        radial-gradient(ellipse 70% 45% at 50% -10%, rgba(56, 189, 248, 0.16), transparent 65%),
+        radial-gradient(ellipse 45% 35% at 15% 25%, rgba(52, 199, 89, 0.10), transparent 60%),
+        radial-gradient(ellipse 45% 35% at 85% 25%, rgba(175, 82, 222, 0.12), transparent 60%),
+        #0b0f17;
+    }
+
+    .btn-apple {
+      transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .btn-apple:active {
+      transform: scale(0.96);
+    }
+
+    /* Animated flow line from pump to canisters */
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -36;
+      }
+    }
+
+    .flow-line {
+      stroke-dasharray: 10 8;
+      animation: flowDash 1.15s linear infinite;
+    }
+
+    .flow-line.paused {
+      animation-play-state: paused;
+      opacity: 0.25;
+    }
+
+    /* Rising money burst pulse on update */
+    @keyframes amountPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.07); color: #6ee7b7; }
+      100% { transform: scale(1); }
+    }
+
+    .amount-pop {
+      animation: amountPop 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .can-card.departed {
+      border-color: rgba(52, 199, 89, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .can-card.departed .can-stage {
+      opacity: 0.72;
+      transform: translateY(-4px) scale(0.985);
+    }
+
+    .can-stage {
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    /* Compact single-screen canister SVG sizing */
+    .can-svg {
+      width: auto;
+      height: clamp(76px, 14dvh, 138px);
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body class="studio-bg h-[100dvh] flex flex-col overflow-hidden select-none">
+  <!-- Top studio bar -->
+  <header class="shrink-0 px-2.5 sm:px-4 pt-2 pb-1.5 z-20">
+    <div class="max-w-7xl mx-auto glass rounded-full px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-[#34c759] shadow-[0_0_10px_rgba(52,199,89,0.8)] shrink-0"></span>
+        <div class="truncate">
+          <h1 class="text-xs sm:text-sm font-semibold tracking-tight text-white leading-tight truncate">
+            Degvielas Kannu Sadalījums
+          </h1>
+          <p class="text-[10px] text-slate-400 hidden sm:block leading-none">
+            Viena sūkņa čeks • 3D kannas un naudas plūsma
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-0.5 bg-white/[0.07] p-0.5 rounded-full border border-white/10">
+          <button id="btn-mode-2" type="button" class="btn-apple px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-slate-200 hover:text-white">
+            2 auto
+          </button>
+          <button id="btn-mode-3" type="button" class="btn-apple px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white text-[#0b0f17]">
+            3 auto
+          </button>
+        </div>
+
+        <div class="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[11px] font-mono-tech">
+          <span id="hdr-liters" class="text-slate-200">90.00 L</span>
+          <span class="text-white/20">•</span>
+          <span id="hdr-eur" class="text-[#38bdf8] font-semibold">148.50 EUR</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 min-h-0 max-w-7xl w-full mx-auto px-2.5 sm:px-4 pb-2 pt-1 flex flex-col gap-2 overflow-hidden">
+    <!-- Top: Direct inputs (pirmais, otrais, kopā, čeka) -->
+    <section class="shrink-0 glass rounded-2xl p-2.5 sm:p-3 flex flex-col gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#38bdf8]"></span>
+          <span class="text-xs sm:text-sm font-semibold text-white">Litru un čeka ievade</span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <select id="select-rounding" class="rounded-full bg-white/[0.08] border border-white/15 px-2.5 py-1 text-[11px] font-mono-tech text-white outline-none">
+            <option value="0.01" class="bg-[#0b0f17] text-white" selected>0.01 EUR</option>
+            <option value="0.05" class="bg-[#0b0f17] text-white">0.05 EUR</option>
+            <option value="0.10" class="bg-[#0b0f17] text-white">0.10 EUR</option>
+            <option value="1" class="bg-[#0b0f17] text-white">1.00 EUR</option>
+          </select>
+          <button id="btn-copy-tg" type="button" class="btn-apple px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0071e3] hover:bg-[#0077ed] text-white">
+            Kopēt Telegram
+          </button>
+        </div>
+      </div>
+
+      <!-- Direct inputs: 3 auto = pirmais, otrais, kopā, čeka; 2 auto = pirmais, kopā, čeka -->
+      <div id="inputs-direct-row" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <label class="rounded-2xl bg-white/[0.07] border border-white/15 px-3.5 py-2 block focus-within:border-[#38bdf8]">
+          <span class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold block leading-none">pirmais (L)</span>
+          <input id="inp-pirmais" type="number" step="0.01" min="0" value="20" class="mt-1 w-full min-w-[76px] bg-transparent text-base sm:text-lg font-mono-tech font-bold text-white outline-none" />
+        </label>
+        <label id="wrap-otrais" class="rounded-2xl bg-white/[0.07] border border-white/15 px-3.5 py-2 block focus-within:border-[#38bdf8]">
+          <span class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold block leading-none">otrais (L)</span>
+          <input id="inp-otrais" type="number" step="0.01" min="0" value="30" class="mt-1 w-full min-w-[76px] bg-transparent text-base sm:text-lg font-mono-tech font-bold text-white outline-none" />
+        </label>
+        <label class="rounded-2xl bg-white/[0.07] border border-white/15 px-3.5 py-2 block focus-within:border-[#38bdf8]">
+          <span class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold block leading-none">kopā (L)</span>
+          <input id="inp-kopa" type="number" step="0.01" min="0" value="90" class="mt-1 w-full min-w-[76px] bg-transparent text-base sm:text-lg font-mono-tech font-bold text-white outline-none" />
+        </label>
+        <label class="rounded-2xl bg-white/[0.07] border border-white/15 px-3.5 py-2 block focus-within:border-[#34c759]">
+          <span class="text-[11px] uppercase tracking-wider text-[#38bdf8] font-semibold block leading-none">čeka (EUR)</span>
+          <input id="input-total-eur" type="number" step="0.01" min="0" value="259.40" class="mt-1 w-full min-w-[84px] bg-transparent text-base sm:text-lg font-mono-tech font-bold text-[#38bdf8] outline-none" />
+        </label>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div class="flex items-center gap-3">
+          <span class="text-slate-400">Noapaļoto kopā: <strong id="sum-rounded" class="font-mono-tech text-white">259.40 EUR</strong></span>
+          <span id="diff-row" class="hidden text-[#fbbf24]">Starpība: <strong id="sum-diff" class="font-mono-tech">0.00 EUR</strong></span>
+        </div>
+        <span id="copy-status" class="hidden text-[#34c759] font-medium">Nokopēts!</span>
+      </div>
+    </section>
+
+    <!-- Validation warning banner -->
+    <div id="validation-banner" class="hidden shrink-0 rounded-xl px-3 py-1 bg-[#ff3b30]/15 border border-[#ff3b30]/40 text-[11px] text-[#fca5a5] font-medium truncate"></div>
+
+    <!-- Bottom: Full-width Flow SVG + 3D-shaded canisters with money streams -->
+    <section class="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+      <div class="shrink-0 glass rounded-2xl px-3 py-1 relative overflow-hidden">
+        <svg id="flow-svg" viewBox="0 0 900 32" class="w-full h-3.5 sm:h-4 overflow-visible" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="grad-0" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#34c759" stop-opacity="0.95" />
+            </linearGradient>
+            <linearGradient id="grad-1" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#0071e3" stop-opacity="0.95" />
+            </linearGradient>
+            <linearGradient id="grad-2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#af52de" stop-opacity="0.95" />
+            </linearGradient>
+          </defs>
+          <path id="flow-path-0" d="M 450 2 C 330 16, 220 14, 150 30" fill="none" stroke="url(#grad-0)" stroke-width="3" stroke-linecap="round" class="flow-line" />
+          <path id="flow-path-1" d="M 450 2 L 450 30" fill="none" stroke="url(#grad-1)" stroke-width="3" stroke-linecap="round" class="flow-line" />
+          <path id="flow-path-2" d="M 450 2 C 570 16, 680 14, 750 30" fill="none" stroke="url(#grad-2)" stroke-width="3" stroke-linecap="round" class="flow-line" />
+        </svg>
+      </div>
+
+      <!-- Canisters grid (full width) -->
+      <div id="cans-grid" class="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3"></div>
+
+      <!-- Bottom total receipt accumulator with falling money canvas -->
+      <div class="shrink-0 glass rounded-2xl px-3.5 py-2 relative overflow-hidden">
+        <canvas id="total-money-canvas" class="pointer-events-none absolute inset-0 w-full h-full opacity-55"></canvas>
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[9px] uppercase tracking-widest text-[#34c759] font-semibold leading-none">
+              Kopējais sūkņa čeks
+            </div>
+            <div class="text-lg sm:text-2xl font-bold font-mono-tech text-white flex items-baseline gap-2 leading-tight whitespace-nowrap">
+              <span id="source-eur">259.40 EUR</span>
+              <span id="source-liters" class="text-xs font-medium text-slate-300">90.00 L</span>
+              <span id="source-price" class="hidden sm:inline text-[11px] font-normal text-slate-400">(2.882 EUR/L)</span>
+            </div>
+          </div>
+          <div class="text-right text-[11px] font-mono-tech text-slate-300 shrink-0 whitespace-nowrap">
+            <div class="text-[9px] uppercase tracking-wider text-slate-400 leading-none">Aktīvs sadalījums</div>
+            <div id="bottom-mode-label" class="font-semibold text-[#38bdf8] leading-tight">3 auto (1., 2. un 3.)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const VEHICLES = [
+        { id: 0, code: '1.', model: 'Pirmais', accent: '#34c759', liquidTop: '#4ade80', liquidBottom: '#15803d', capacity: 63 },
+        { id: 1, code: '2.', model: 'Otrais',  accent: '#38bdf8', liquidTop: '#7dd3fc', liquidBottom: '#0369a1', capacity: 63 },
+        { id: 2, code: '3.', model: 'Trešais', accent: '#c084fc', liquidTop: '#e9d5ff', liquidBottom: '#7e22ce', capacity: 60 }
+      ];
+
+      let carCount = 3;
+      let inputMode = 'cum'; // 'cum' | 'direct'
+      const prevAmounts = [0, 0, 0];
+      let lastTelegramText = '';
+
+      // Money particle systems per canister canvas + bottom total accumulator
+      const particleSystems = [
+        { particles: [], burst: 0, intensity: 0.5 },
+        { particles: [], burst: 0, intensity: 0.5 },
+        { particles: [], burst: 0, intensity: 0.5 }
+      ];
+      const totalMoneySystem = { particles: [], intensity: 1.0 };
+
+      const cansGrid = document.getElementById('cans-grid');
+
+      function createCanisterCard(veh) {
+        const card = document.createElement('article');
+        card.id = `can-card-${veh.id}`;
+        card.className = 'can-card glass rounded-2xl p-2.5 flex flex-col justify-between min-h-0 transition-colors';
+        card.innerHTML = `
+          <div class="can-stage min-h-0 flex flex-col">
+            <div class="flex items-center justify-between gap-1.5 mb-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${veh.accent}; box-shadow: 0 0 8px ${veh.accent};"></span>
+                <div class="truncate">
+                  <span class="text-xs font-bold text-white">${veh.code}</span>
+                  <span class="text-[10px] text-slate-400 hidden sm:inline">${veh.model}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3D-shaded SVG Canister -->
+            <div class="relative flex items-center justify-center min-h-0">
+              <svg viewBox="0 0 180 215" class="can-svg drop-shadow-[0_12px_20px_rgba(0,0,0,0.55)]" role="img" aria-label="${veh.model} degvielas kanna">
+                <defs>
+                  <linearGradient id="can-body-${veh.id}" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#1e293b" />
+                    <stop offset="22%" stop-color="#475569" />
+                    <stop offset="52%" stop-color="#1e293b" />
+                    <stop offset="88%" stop-color="#0f172a" />
+                    <stop offset="100%" stop-color="#1e293b" />
+                  </linearGradient>
+                  <linearGradient id="liq-grad-${veh.id}" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="${veh.liquidTop}" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="${veh.liquidBottom}" stop-opacity="0.98" />
+                  </linearGradient>
+                  <clipPath id="can-clip-${veh.id}">
+                    <rect x="34" y="54" width="112" height="142" rx="18" />
+                  </clipPath>
+                </defs>
+
+                <!-- Cap & spout -->
+                <rect x="114" y="14" width="30" height="22" rx="5" fill="#94a3b8" />
+                <rect x="111" y="29" width="36" height="10" rx="3" fill="#cbd5e1" />
+
+                <!-- Handle cutout -->
+                <path d="M 48 54 L 48 34 Q 48 24 58 24 L 98 24 Q 108 24 108 34 L 108 54" fill="none" stroke="#64748b" stroke-width="10" stroke-linejoin="round" />
+
+                <!-- Main 3D canister body -->
+                <rect x="28" y="48" width="124" height="154" rx="22" fill="url(#can-body-${veh.id})" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" />
+
+                <!-- Inner liquid tank -->
+                <g clip-path="url(#can-clip-${veh.id})">
+                  <rect x="34" y="54" width="112" height="142" fill="rgba(2, 6, 23, 0.78)" />
+                  <rect id="liq-rect-${veh.id}" x="34" y="130" width="112" height="72" fill="url(#liq-grad-${veh.id})" style="transition: y 0.55s cubic-bezier(0.22, 1, 0.36, 1), height 0.55s cubic-bezier(0.22, 1, 0.36, 1);" />
+                  <ellipse id="liq-surface-${veh.id}" cx="90" cy="130" rx="56" ry="6" fill="${veh.liquidTop}" opacity="0.55" style="transition: cy 0.55s cubic-bezier(0.22, 1, 0.36, 1);" />
+
+                  <!-- Measurement ticks -->
+                  <g stroke="rgba(255,255,255,0.35)" stroke-width="1.5">
+                    <line x1="38" y1="86" x2="54" y2="86" />
+                    <line x1="38" y1="118" x2="50" y2="118" />
+                    <line x1="38" y1="150" x2="54" y2="150" />
+                    <line x1="38" y1="180" x2="50" y2="180" />
+                  </g>
+                </g>
+
+                <!-- Specular glass highlight -->
+                <rect x="44" y="60" width="12" height="128" rx="6" fill="rgba(255,255,255,0.12)" pointer-events="none" />
+              </svg>
+
+              <!-- Center litrage readout inside/over canister -->
+              <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-4">
+                <span id="can-liters-${veh.id}" class="text-sm sm:text-base font-bold font-mono-tech text-white whitespace-nowrap drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">0.00 L</span>
+                <span id="can-pct-${veh.id}" class="text-[10px] font-mono-tech text-slate-200/90 drop-shadow">0.0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- EUR amount + rising money particles directly underneath -->
+          <div class="mt-1.5 pt-1.5 border-t border-white/10 text-center shrink-0">
+            <div class="text-[9px] uppercase tracking-widest text-slate-400 leading-none">Jāmaksā</div>
+            <div id="can-eur-${veh.id}" class="text-base sm:text-lg font-bold font-mono-tech text-white leading-tight whitespace-nowrap">0.00 EUR</div>
+            <div class="relative mt-1 h-9 sm:h-11 rounded-xl bg-white/[0.03] border border-white/[0.06] overflow-hidden">
+              <div id="money-tier-${veh.id}" class="absolute top-0.5 right-1.5 z-10 text-[9px] font-mono-tech px-1 py-0.2 rounded-full bg-black/40 text-slate-200"></div>
+              <canvas id="money-canvas-${veh.id}" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        `;
+        return card;
+      }
+
+      VEHICLES.forEach((v) => cansGrid.appendChild(createCanisterCard(v)));
+
+      // Controls
+      const btnMode2 = document.getElementById('btn-mode-2');
+      const btnMode3 = document.getElementById('btn-mode-3');
+      const inputsDirectRow = document.getElementById('inputs-direct-row');
+      const wrapOtrais = document.getElementById('wrap-otrais');
+
+      const inputTotalEur = document.getElementById('input-total-eur');
+      const selectRounding = document.getElementById('select-rounding');
+      const inpPirmais = document.getElementById('inp-pirmais');
+      const inpOtrais = document.getElementById('inp-otrais');
+      const inpKopa = document.getElementById('inp-kopa');
+
+      function setCarCount(count) {
+        carCount = count;
+        const modeLabel = document.getElementById('bottom-mode-label');
+        if (count === 2) {
+          btnMode2.className = 'btn-apple px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-[#0b0f17]';
+          btnMode3.className = 'btn-apple px-3.5 py-1 rounded-full text-xs font-semibold text-slate-200 hover:text-white';
+          wrapOtrais.classList.add('hidden');
+          inputsDirectRow.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2';
+          document.getElementById('flow-path-1').classList.add('paused');
+          if (modeLabel) modeLabel.textContent = '2 auto (1. un 3.)';
+        } else {
+          btnMode3.className = 'btn-apple px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-[#0b0f17]';
+          btnMode2.className = 'btn-apple px-3.5 py-1 rounded-full text-xs font-semibold text-slate-200 hover:text-white';
+          wrapOtrais.classList.remove('hidden');
+          inputsDirectRow.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2';
+          document.getElementById('flow-path-1').classList.remove('paused');
+          if (modeLabel) modeLabel.textContent = '3 auto (1., 2. un 3.)';
+        }
+        calculate();
+      }
+
+      function roundToStep(val, step) {
+        const inv = 1 / step;
+        return Math.round(val * inv) / inv;
+      }
+
+      function calculate() {
+        const totalEur = Math.max(0, parseFloat(inputTotalEur ? inputTotalEur.value : 0) || 0);
+        const step = parseFloat(selectRounding ? selectRounding.value : 0.01) || 0.01;
+        const warnings = [];
+
+        const activeIds = carCount === 2 ? [0, 2] : [0, 1, 2];
+        const litersById = { 0: 0, 1: 0, 2: 0 };
+
+        const p1 = Math.max(0, parseFloat(inpPirmais ? inpPirmais.value : 0) || 0);
+        const p2 = Math.max(0, parseFloat(inpOtrais ? inpOtrais.value : 0) || 0);
+        const kopa = Math.max(0, parseFloat(inpKopa ? inpKopa.value : 0) || 0);
+
+        if (carCount === 2) {
+          if (p1 > kopa) warnings.push('pirmais pārsniedz kopā.');
+          litersById[0] = p1;
+          litersById[2] = Math.max(0, kopa - p1);
+        } else {
+          if (p1 + p2 > kopa) warnings.push('pirmais + otrais pārsniedz kopā.');
+          litersById[0] = p1;
+          litersById[1] = p2;
+          litersById[2] = Math.max(0, kopa - p1 - p2);
+        }
+
+        const banner = document.getElementById('validation-banner');
+        if (warnings.length) {
+          banner.textContent = 'Brīdinājums: ' + warnings.join(' ');
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+
+        const totalLiters = activeIds.reduce((acc, id) => acc + litersById[id], 0);
+        const unitPrice = totalLiters > 0 ? totalEur / totalLiters : 0;
+
+        // Rank active cars by share so high/medium/low money rain is clearly visible
+        const rankedIds = activeIds.slice().sort((a, b) => litersById[b] - litersById[a]);
+        const tierById = {};
+        rankedIds.forEach((id, rankIdx) => {
+          if (rankIdx === 0) tierById[id] = { label: 'MAX', mult: 2.35, burstAdd: 24 };
+          else if (rankIdx === rankedIds.length - 1 && rankedIds.length > 1) tierById[id] = { label: 'MIN', mult: 0.45, burstAdd: 5 };
+          else tierById[id] = { label: 'MID', mult: 1.25, burstAdd: 12 };
+        });
+
+        const roundedAmounts = { 0: 0, 1: 0, 2: 0 };
+        let sumRounded = 0;
+
+        activeIds.forEach((id) => {
+          const rawShare = totalLiters > 0 ? (litersById[id] / totalLiters) * totalEur : 0;
+          const rnd = roundToStep(rawShare, step);
+          roundedAmounts[id] = rnd;
+          sumRounded += rnd;
+        });
+
+        sumRounded = roundToStep(sumRounded, 0.01);
+        const diff = roundToStep(totalEur - sumRounded, 0.01);
+
+        document.getElementById('hdr-liters').textContent = `${totalLiters.toFixed(2)} L`;
+        document.getElementById('hdr-eur').textContent = `${totalEur.toFixed(2)} EUR`;
+        document.getElementById('source-eur').textContent = `${totalEur.toFixed(2)} EUR`;
+        document.getElementById('source-liters').textContent = `${totalLiters.toFixed(2)} L`;
+        document.getElementById('source-price').textContent = `(${unitPrice.toFixed(3)} EUR/L)`;
+        document.getElementById('sum-rounded').textContent = `${sumRounded.toFixed(2)} EUR`;
+        totalMoneySystem.intensity = Math.min(2.6, Math.max(0.5, totalEur / 120));
+
+        const lines = [
+          `⛽ Degvielas čeka sadalījums (${carCount} auto): ${totalLiters.toFixed(2)} L • ${totalEur.toFixed(2)} EUR`
+        ];
+
+        VEHICLES.forEach((veh) => {
+          const card = document.getElementById(`can-card-${veh.id}`);
+          const isActive = activeIds.includes(veh.id);
+          card.classList.toggle('hidden', !isActive);
+
+          const pathEl = document.getElementById(`flow-path-${veh.id}`);
+          if (pathEl) {
+            pathEl.classList.toggle('paused', !isActive);
+          }
+
+          if (!isActive) return;
+
+          const lVal = litersById[veh.id];
+          const amtVal = roundedAmounts[veh.id];
+          const pct = totalLiters > 0 ? (lVal / totalLiters) * 100 : 0;
+          const fillRatio = Math.max(0.03, Math.min(1, lVal / veh.capacity));
+          const liqHeight = Math.round(fillRatio * 142);
+          const liqY = 196 - liqHeight;
+
+          const rectEl = document.getElementById(`liq-rect-${veh.id}`);
+          const surfEl = document.getElementById(`liq-surface-${veh.id}`);
+          rectEl.setAttribute('y', String(liqY));
+          rectEl.setAttribute('height', String(liqHeight));
+          surfEl.setAttribute('cy', String(liqY));
+
+          document.getElementById(`can-liters-${veh.id}`).textContent = `${lVal.toFixed(2)} L`;
+          document.getElementById(`can-pct-${veh.id}`).textContent = `${pct.toFixed(1)}%`;
+
+          const eurEl = document.getElementById(`can-eur-${veh.id}`);
+          eurEl.textContent = `${amtVal.toFixed(2)} EUR`;
+
+          if (Math.abs(amtVal - prevAmounts[veh.id]) > 0.001) {
+            eurEl.classList.remove('amount-pop');
+            void eurEl.offsetWidth;
+            eurEl.classList.add('amount-pop');
+            const tier = tierById[veh.id] || { mult: 1, burstAdd: 10 };
+            particleSystems[veh.id].burst = Math.min(48, particleSystems[veh.id].burst + tier.burstAdd);
+            prevAmounts[veh.id] = amtVal;
+          }
+
+          const tier = tierById[veh.id] || { label: '', mult: 1 };
+          const tierEl = document.getElementById(`money-tier-${veh.id}`);
+          if (tierEl) tierEl.textContent = tier.label ? `${tier.label} • ${pct.toFixed(0)}%` : '';
+
+          particleSystems[veh.id].intensity = Math.max(0.25, (pct / 35) * tier.mult);
+
+          lines.push(`• ${veh.code} (${veh.model}): ${lVal.toFixed(2)} L (${pct.toFixed(1)}%) → ${amtVal.toFixed(2)} EUR`);
+        });
+
+        if (Math.abs(diff) >= 0.01) {
+          lines.push(`Noapaļošanas starpība: ${diff > 0 ? '+' : ''}${diff.toFixed(2)} EUR`);
+        }
+        lastTelegramText = lines.join('\n');
+      }
+
+      // Money particle animation loop (banknotes + coins)
+      function spawnParticle(sys, width, height, vehAccent, isBurst) {
+        const isNote = Math.random() < 0.45;
+        sys.particles.push({
+          x: 14 + Math.random() * Math.max(10, width - 28),
+          y: height + 6,
+          vy: (isBurst ? 1.55 : 0.65) + Math.random() * 0.9,
+          vx: (Math.random() - 0.5) * 0.45,
+          size: isNote ? 10 + Math.random() * 5 : 4.5 + Math.random() * 3,
+          alpha: 0.95,
+          rot: (Math.random() - 0.5) * 0.5,
+          isNote,
+          accent: vehAccent
+        });
+      }
+
+      function animateMoney() {
+        VEHICLES.forEach((veh) => {
+          const canvas = document.getElementById(`money-canvas-${veh.id}`);
+          if (!canvas || canvas.offsetParent === null) return;
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = canvas.clientWidth;
+          const h = canvas.clientHeight;
+          if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+          }
+
+          const ctx = canvas.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          const sys = particleSystems[veh.id];
+          if (sys.burst > 0) {
+            spawnParticle(sys, w, h, veh.accent, true);
+            sys.burst -= 1;
+          } else if (Math.random() < 0.14 * sys.intensity) {
+            spawnParticle(sys, w, h, veh.accent, false);
+          }
+
+          for (let i = sys.particles.length - 1; i >= 0; i--) {
+            const p = sys.particles[i];
+            p.y -= p.vy;
+            p.x += p.vx + Math.sin(p.y * 0.08) * 0.22;
+            p.alpha -= 0.014;
+
+            if (p.alpha <= 0 || p.y < -16) {
+              sys.particles.splice(i, 1);
+              continue;
+            }
+
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+
+            if (p.isNote) {
+              ctx.fillStyle = '#34c759';
+              ctx.fillRect(-p.size * 0.8, -p.size * 0.42, p.size * 1.6, p.size * 0.84);
+              ctx.strokeStyle = '#bbf7d0';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(-p.size * 0.62, -p.size * 0.26, p.size * 1.24, p.size * 0.52);
+            } else {
+              ctx.beginPath();
+              ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
+              ctx.fillStyle = '#fbbf24';
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        });
+
+        // Falling money stream converging into the bottom total accumulator
+        const totalCanvas = document.getElementById('total-money-canvas');
+        if (totalCanvas && totalCanvas.offsetParent !== null) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = totalCanvas.clientWidth;
+          const h = totalCanvas.clientHeight;
+          if (totalCanvas.width !== Math.round(w * dpr) || totalCanvas.height !== Math.round(h * dpr)) {
+            totalCanvas.width = Math.round(w * dpr);
+            totalCanvas.height = Math.round(h * dpr);
+          }
+          const ctx = totalCanvas.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          if (Math.random() < 0.48 * totalMoneySystem.intensity) {
+            const isNote = Math.random() < 0.5;
+            totalMoneySystem.particles.push({
+              x: Math.random() * w,
+              y: -12,
+              vy: 1.35 + Math.random() * 1.3,
+              vx: (w * 0.25 - (Math.random() * w)) * 0.004,
+              size: isNote ? 10 + Math.random() * 5 : 5 + Math.random() * 3,
+              alpha: 0.9,
+              rot: (Math.random() - 0.5) * 0.6,
+              isNote
+            });
+          }
+
+          for (let i = totalMoneySystem.particles.length - 1; i >= 0; i--) {
+            const p = totalMoneySystem.particles[i];
+            p.y += p.vy;
+            p.x += p.vx;
+            p.alpha -= 0.008;
+            if (p.alpha <= 0 || p.y > h + 16) {
+              totalMoneySystem.particles.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            if (p.isNote) {
+              ctx.fillStyle = '#34c759';
+              ctx.fillRect(-p.size * 0.8, -p.size * 0.42, p.size * 1.6, p.size * 0.84);
+            } else {
+              ctx.beginPath();
+              ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
+              ctx.fillStyle = '#fbbf24';
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        requestAnimationFrame(animateMoney);
+      }
+
+      // Events
+      btnMode2.addEventListener('click', () => setCarCount(2));
+      btnMode3.addEventListener('click', () => setCarCount(3));
+
+      [inputTotalEur, selectRounding, inpPirmais, inpOtrais, inpKopa].forEach((el) => {
+        if (!el) return;
+        el.addEventListener('input', calculate);
+        el.addEventListener('change', calculate);
+      });
+
+      document.getElementById('btn-copy-tg').addEventListener('click', () => {
+        const ta = document.createElement('textarea');
+        ta.value = lastTelegramText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          const status = document.getElementById('copy-status');
+          status.classList.remove('hidden');
+          setTimeout(() => status.classList.add('hidden'), 2200);
+        } catch (e) {
+          // Ignore clipboard restrictions
+        }
+        document.body.removeChild(ta);
+      });
+
+      calculate();
+      animateMoney();
+    })();
+  </script>
+</body>
+</html>
